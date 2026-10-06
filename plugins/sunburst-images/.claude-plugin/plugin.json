@@ -1,0 +1,13 @@
+{
+  "name": "sunburst-images",
+  "description": "Generate production image assets with OpenAI GPT Image 2.5 Sunburst on fal.ai: character sheets, UI button kits and icon sets, game HUDs, and light-novel background plates. Ships eight tuned prompts and the measured findings behind them.",
+  "version": "0.1.0",
+  "author": {
+    "name": "makevoid",
+    "url": "https://github.com/makevoid"
+  },
+  "homepage": "https://github.com/makevoid/gpt25-sunburst-images-plugin",
+  "repository": "https://github.com/makevoid/gpt25-sunburst-images-plugin",
+  "license": "MIT",
+  "keywords": ["image-generation", "fal.ai", "gpt-image", "sunburst", "prompts", "game-art", "ui-design"]
+}

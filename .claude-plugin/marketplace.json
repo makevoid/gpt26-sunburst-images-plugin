@@ -1,0 +1,15 @@
+{
+  "name": "makevoid-skills",
+  "description": "Skills by makevoid",
+  "owner": {
+    "name": "makevoid",
+    "url": "https://github.com/makevoid"
+  },
+  "plugins": [
+    {
+      "name": "sunburst-images",
+      "source": "./plugins/sunburst-images",
+      "description": "Generate production image assets with OpenAI GPT Image 2.5 Sunburst on fal.ai, using eight prompts tuned and measured against the live endpoint."
+    }
+  ]
+}

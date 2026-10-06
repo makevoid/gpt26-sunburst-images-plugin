@@ -1,0 +1,17 @@
+# Generated images never belong in this repo.
+/sunburst-out/
+output/
+*.png
+*.jpg
+*.jpeg
+*.webp
+
+# Credentials. The skill reads the user's own key at runtime and ships none.
+.env
+.env.*
+*.key
+fal_key*
+.fal_ai_api_key
+
+.DS_Store
+*.swp
