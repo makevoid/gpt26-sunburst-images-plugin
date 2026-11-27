@@ -9,7 +9,7 @@
     {
       "name": "sunburst-images",
       "source": "./plugins/sunburst-images",
-      "description": "Generate production image assets with OpenAI GPT Image 2.5 Sunburst on fal.ai, using eight prompts tuned and measured against the live endpoint."
+      "description": "Generate image assets with OpenAI GPT Image 2.6 Sunburst on fal.ai. Defaults to high reasoning effort and high quality; includes eight reusable prompts."
     }
   ]
 }

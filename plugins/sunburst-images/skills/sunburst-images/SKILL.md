@@ -1,18 +1,19 @@
 ---
 name: sunburst-images
-description: Generate production image assets with OpenAI GPT Image 2.5 "Sunburst" on fal.ai, using a library of eight prompts tuned and measured against the live endpoint — character reference sheets and expression atlases, software UI button kits and icon sets, game HUDs and inventory screens, and light-novel sci-fi background plates. Use this skill whenever the user wants to generate, render, or mock up any image asset — concept art, a character sheet, UI mockups, icons, buttons, a game HUD, key art, a background plate, a texture, a splash screen, placeholder or filler art for an app — or whenever they mention Sunburst, GPT Image, gpt-image-2.5, fal.ai image generation, or ask for "an image of" something. Also use it when they want help writing an image prompt, want an existing prompt improved, or ask why a generated image came out wrong (blurry edges, wrong text, low resolution, a background that would not key out) — the bundled findings explain the failure modes with measurements. Prefer this over writing raw fal.ai API calls by hand.
+description: Generate image assets with OpenAI GPT Image 2.6 Sunburst on fal.ai, with high reasoning effort and high quality by default. Use for Sunburst or fal.ai image requests, character sheets, UI kits, game HUDs and background plates, or adapting the bundled image prompts.
 ---
 
 # Sunburst image generation
 
-Sunburst is the precision variant of OpenAI GPT Image 2.5: it spends longer per
-request in exchange for holding fine structure together. That is what makes
-small labels, 1px HUD strokes and 16-glyph icon grids survive instead of
-smearing. Use it when a frame will be examined closely or enlarged; for rough
-drafts, drop `--quality low` and iterate cheaply first.
+Use `openai/gpt-image-2.6/sunburst/text-to-image`. Both ad-hoc requests and
+all eight library entries default to `reasoning_effort: "high"` (thinking)
+and `quality: "high"`. These are separate controls; only override them when
+the user requests another setting. Higher reasoning can improve dense text
+and complex layouts, with added latency.
 
-Everything here comes from generating and revising these prompts against the
-live endpoint, so the defaults are measured rather than guessed.
+The prompts and render observations were originally collected on GPT Image 2.5.
+Their current 2.6 high/high defaults have not been visually benchmarked.
+See the [current API reference](references/api.md) for supported inputs.
 
 ## Setup
 
@@ -49,7 +50,7 @@ Gemfile.
 "$SB" generate --tag light_novel --out assets/backgrounds
 
 # Your own prompt
-"$SB" prompt --file prompt.md --name key-art --size 2048x1152 --quality xhigh
+"$SB" prompt --file prompt.md --name key-art --size 2048x1152 --quality high --reasoning-effort high
 cat prompt.md | "$SB" prompt --name key-art
 ```
 
@@ -57,13 +58,14 @@ It prints the path of each image it writes, and writes a `<name>.json` sidecar
 beside each one recording the exact prompt, settings and request id. Keep the
 sidecars — a good frame whose prompt you cannot reconstruct is worth very little.
 
-Flags: `--out` `--name` `--quality` `--size` `--format` `--background` `--num`
-`--tag` `--quiet`. Anything you do not pass keeps the entry's tuned value, which
+Flags: `--out` `--name` `--quality` `--reasoning-effort` `--size` `--format`
+`--background` `--num` `--frame-count` `--frame-duration-ms` `--svg-model`
+`--tag` `--quiet`. Anything you do not pass keeps the entry's current default, which
 is the point of the library — override one thing at a time so you know what
 changed the result.
 
-Expect 30–60s per image at `xhigh`. If a run is interrupted, the request keeps
-going: `"$SB" status REQUEST_ID`.
+Latency depends on size, quality and reasoning effort. If a run is interrupted,
+the request keeps going: `"$SB" status REQUEST_ID`.
 
 ## Writing a prompt
 
@@ -122,22 +124,20 @@ and a narrowed exclusion.
 Layout zones are a strong suggestion, not a guarantee — expect the occasional
 regrouping and check the result rather than assuming.
 
-## Two things that will bite you
+## Backgrounds and sizes
 
-**`--background transparent` does not give a crisp cut-out.** It returns
-soft-matted, bloomed artwork, and prompting against it barely helps. Render on a
-flat key colour with `--background opaque` and key it out locally instead — that
-came back fully opaque and pin sharp at a *lower* quality tier and half the
-resolution. Pick a key far in hue from the asset's own palette. The three
-cut-out entries in the library already do this and declare their `key_color`.
+The original 2.5 renders showed soft edges with transparent backgrounds. The
+three cut-out entries retain opaque key-colour backgrounds and declare their
+`key_color`. If transparency is requested, use a supported format and inspect
+the result; do not assume the historical alpha issue persists on 2.6.
 
-**Size presets are small.** `landscape_16_9` returns 1088×608. Pass explicit
-dimensions — `--size 2048x1152` costs the same request. Edges must divide by 16,
-neither over 3840, aspect no wider than 3:1.
+Use explicit dimensions when resolution matters, for example `--size 2048x1152`.
+Both edges must be divisible by 16, neither over 3840, aspect ratio at most 3:1,
+and total pixels between 655,360 and 8,294,400. Do not infer current pricing
+or preset dimensions from the old measurements.
 
-`references/findings.md` has the measurements behind both, plus the quality-tier
-and cost guidance. Read it when a result disappoints and you want to know
-whether the prompt or the parameters are at fault.
+Read `references/findings.md` for historical observations when diagnosing
+output problems; it is not a benchmark of the current model.
 
 ## The prompt library
 
@@ -174,7 +174,8 @@ prompt = Sunburst::PromptLibrary[:game_hud].merge(
   subject: "A fantasy airship cockpit overlay above a cloud sea"
 )
 Sunburst.generate(prompt: prompt, name: "airship-hud",
-                  image_size: { width: 2048, height: 1152 }, quality: "xhigh")
+                  image_size: { width: 2048, height: 1152 }, quality: "high",
+                  reasoning_effort: "high")
 ```
 
 `Prompt#merge` returns a copy, so library prompts stay pristine while you

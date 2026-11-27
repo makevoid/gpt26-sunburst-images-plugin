@@ -3,13 +3,11 @@
 module Sunburst
   # Curated, tested prompts for the asset types Sunburst handles well.
   #
-  # Every entry follows the labeled-block structure fal recommends for
-  # GPT Image 2.5: one block per concern, exact copy quoted with its repeat
-  # count, and an explicit EXCLUDE block. Each entry also pins the settings it
-  # was tuned at -- quality and image_size are part of the prompt, not an
-  # afterthought, because small type and fine linework fall apart below `high`.
+  # Prompts were tuned on GPT Image 2.5 and retain their layout/background
+  # settings. All entries now use GPT Image 2.6 with high quality and high
+  # reasoning effort; historical observations below are not 2.6 measurements.
   module PromptLibrary
-    # A prompt plus the settings it was validated at.
+    # A prompt plus its current default settings.
     Entry = Struct.new(:key, :title, :prompt, :settings, :notes, :tags, :key_color,
                        keyword_init: true) do
       # Keyword arguments ready to splat into Generator#generate.
@@ -26,7 +24,7 @@ module Sunburst
 
     # The measured finding behind every cut-out entry in this library.
     #
-    # `background: "transparent"` on this endpoint does NOT give you a crisp
+    # `background: "transparent"` on the original 2.5 endpoint does NOT give you a crisp
     # cut-out. Across six renders it returned soft-matted artwork: alpha that
     # never reaches 255, 10-13% of the canvas in partial transparency, and a
     # heavy bloom around every shape. Prompting against it does not help --
@@ -116,13 +114,13 @@ module Sunburst
         key: :character_sheet,
         title: "Character reference sheet (3-view turnaround + detail callouts)",
         tags: %i[character sheet game scifi],
-        settings: { image_size: { width: 2048, height: 1536 }, quality: "xhigh",
+        settings: { image_size: { width: 2048, height: 1536 }, quality: "high", reasoning_effort: "high",
                     output_format: "png" },
         notes: <<~NOTES,
           The orthographic + shared-ground-line instruction in CAMERA/FRAME is what
           keeps the three views at one scale; without it the back view drifts taller.
           Naming the callouts and their leader lines is what turns a pin-up into a
-          usable reference sheet. Needs xhigh: at `high` the small uppercase labels
+          usable reference sheet. On 2.5, xhigh helped: at `high` the small uppercase labels
           under the detail panels start to smear.
         NOTES
         prompt: Prompt.new(
@@ -169,7 +167,7 @@ module Sunburst
         title: "Expression sheet, 4x3 grid, keyed out of a flat backdrop",
         tags: %i[character sheet keyable game],
         key_color: KEY_GREEN,
-        settings: { image_size: { width: 1536, height: 1536 }, quality: "xhigh",
+        settings: { image_size: { width: 1536, height: 1536 }, quality: "high", reasoning_effort: "high",
                     background: "opaque", output_format: "png" },
         notes: <<~NOTES,
           v1 asked for `background: "transparent"` and got a painted brown backdrop
@@ -214,7 +212,7 @@ module Sunburst
         title: "Software UI button kit, 4 controls x 3 states, keyable",
         tags: %i[ui software keyable kit],
         key_color: KEY_MAGENTA,
-        settings: { image_size: { width: 1536, height: 1536 }, quality: "xhigh",
+        settings: { image_size: { width: 1536, height: 1536 }, quality: "high", reasoning_effort: "high",
                     background: "opaque", output_format: "png" },
         notes: <<~NOTES,
           The repeat count on the label copy ("three times, once per state column")
@@ -280,7 +278,7 @@ module Sunburst
         title: "Line icon set, 16 glyphs on one 4x4 grid, keyable",
         tags: %i[ui software keyable kit icons],
         key_color: KEY_INK,
-        settings: { image_size: { width: 1536, height: 1536 }, quality: "high",
+        settings: { image_size: { width: 1536, height: 1536 }, quality: "high", reasoning_effort: "high",
                     background: "opaque", output_format: "png" },
         notes: <<~NOTES,
           Naming the glyphs one by one beats "16 generic icons" every time -- v1 got
@@ -332,7 +330,7 @@ module Sunburst
         key: :game_hud,
         title: "Space-combat sim HUD, full 16:9 screen mockup with live readouts",
         tags: %i[game ui hud scifi],
-        settings: { image_size: { width: 2048, height: 1152 }, quality: "xhigh",
+        settings: { image_size: { width: 2048, height: 1152 }, quality: "high", reasoning_effort: "high",
                     output_format: "png" },
         notes: <<~NOTES,
           The single highest-value line here is quoting every readout verbatim with
@@ -386,7 +384,7 @@ module Sunburst
         key: :game_inventory,
         title: "RPG inventory screen, diegetic panel with item grid",
         tags: %i[game ui panel scifi],
-        settings: { image_size: { width: 2048, height: 1152 }, quality: "xhigh",
+        settings: { image_size: { width: 2048, height: 1152 }, quality: "high", reasoning_effort: "high",
                     output_format: "png" },
         notes: <<~NOTES,
           Grid-plus-sidebar screens are where "one block per concern" pays for
@@ -434,7 +432,7 @@ module Sunburst
         key: :light_novel_rooftop,
         title: "Light novel background: arcology rooftop garden at blue hour",
         tags: %i[background light_novel scifi exterior],
-        settings: { image_size: { width: 2048, height: 1152 }, quality: "xhigh",
+        settings: { image_size: { width: 2048, height: 1152 }, quality: "high", reasoning_effort: "high",
                     output_format: "png" },
         notes: <<~NOTES,
           Two lines do the heavy lifting for a usable background plate: "no figures,
@@ -485,7 +483,7 @@ module Sunburst
         key: :light_novel_interior,
         title: "Light novel background: orbital station dormitory, morning",
         tags: %i[background light_novel scifi interior],
-        settings: { image_size: { width: 2048, height: 1152 }, quality: "xhigh",
+        settings: { image_size: { width: 2048, height: 1152 }, quality: "high", reasoning_effort: "high",
                     output_format: "png" },
         notes: <<~NOTES,
           Two v1 misses, both fixed in STYLE. "Japanese light-novel illustration"

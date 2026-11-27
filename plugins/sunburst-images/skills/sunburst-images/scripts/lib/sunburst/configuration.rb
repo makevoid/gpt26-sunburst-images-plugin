@@ -13,11 +13,11 @@ module Sunburst
     KEY_FILES = ["~/.fal_ai_api_key", "~/.fal_key"].freeze
 
     DEFAULT_HOST = "https://queue.fal.run"
-    DEFAULT_MODEL = "openai/gpt-image-2.5/sunburst/text-to-image"
+    DEFAULT_MODEL = "openai/gpt-image-2.6/sunburst/text-to-image"
 
     # fal queues requests per *app*, not per endpoint variant: you submit to
-    # openai/gpt-image-2.5/sunburst/text-to-image but poll
-    # openai/gpt-image-2.5/requests/{id}. Submitting returns the exact URLs, and
+    # openai/gpt-image-2.6/sunburst/text-to-image but poll
+    # openai/gpt-image-2.6/requests/{id}. Submitting returns the exact URLs, and
     # Job prefers those; this is the fallback for looking up a request id later.
     QUEUE_BASE_SEGMENTS = 2
 
@@ -65,7 +65,7 @@ module Sunburst
       "#{host}/#{model}"
     end
 
-    # "openai/gpt-image-2.5" for the default model.
+    # "openai/gpt-image-2.6" for the default model.
     def queue_base
       @queue_base || model.split("/").first(QUEUE_BASE_SEGMENTS).join("/")
     end

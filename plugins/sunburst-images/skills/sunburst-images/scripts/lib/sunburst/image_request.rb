@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Sunburst
-  # Validated input payload for openai/gpt-image-2.5/sunburst/text-to-image.
+  # Validated input payload for openai/gpt-image-2.6/sunburst/text-to-image.
   #
   # Validation happens locally so a bad enum costs nothing instead of a queued
   # request plus a round trip.
@@ -11,8 +11,10 @@ module Sunburst
     ].freeze
 
     QUALITIES = %w[auto low medium high xhigh max].freeze
+    REASONING_EFFORTS = %w[low medium high].freeze
     BACKGROUNDS = %w[auto transparent opaque].freeze
-    FORMATS = %w[jpeg png webp].freeze
+    FORMATS = %w[jpeg png webp gif svg].freeze
+    SVG_MODELS = %w[gpt-6-astra gpt-5.5 gpt-5.4 gpt-5.6-terra gpt-6-luna gpt-6-sol].freeze
 
     # Custom sizes must have both edges divisible by this, with the long edge
     # capped and the aspect ratio no wider than MAX_ASPECT.
@@ -20,28 +22,45 @@ module Sunburst
     MAX_EDGE = 3840
     MIN_EDGE = 16
     MAX_ASPECT = 3.0
+    MIN_PIXELS = 655_360
+    MAX_PIXELS = 8_294_400
 
     # Formats that can carry an alpha channel.
-    ALPHA_FORMATS = %w[png webp].freeze
+    ALPHA_FORMATS = %w[png webp gif svg].freeze
     # Compression only applies to lossy/compressible formats.
     COMPRESSIBLE_FORMATS = %w[jpeg webp].freeze
 
     attr_reader :prompt, :image_size, :quality, :background, :output_format,
-                :output_compression, :num_images, :sync_mode
+                :output_compression, :num_images, :sync_mode, :reasoning_effort,
+                :frame_count, :frame_duration_ms, :svg_model, :enable_safety_checker
 
     def initialize(prompt:, image_size: "landscape_4_3", quality: "high",
                    background: "auto", output_format: "png",
-                   output_compression: nil, num_images: 1, sync_mode: false)
+                   output_compression: nil, num_images: 1, sync_mode: false,
+                   reasoning_effort: "high", frame_count: nil, frame_duration_ms: nil,
+                   svg_model: nil, enable_safety_checker: true)
       @prompt = Prompt.coerce(prompt)
       raise InvalidInputError, "prompt is empty" if @prompt.empty?
+      raise InvalidInputError, "prompt exceeds 32000 characters" if @prompt.to_s.length > 32_000
 
       @image_size = validate_size(image_size)
       @quality = validate_enum(:quality, quality, QUALITIES)
+      @reasoning_effort = validate_enum(:reasoning_effort, reasoning_effort, REASONING_EFFORTS)
       @background = validate_enum(:background, background, BACKGROUNDS)
       @output_format = validate_enum(:output_format, output_format, FORMATS)
       @num_images = validate_num_images(num_images)
       @output_compression = validate_compression(output_compression)
       @sync_mode = !!sync_mode
+      @frame_count = validate_optional_integer(:frame_count, frame_count, 2..16)
+      @frame_duration_ms = validate_optional_integer(:frame_duration_ms, frame_duration_ms, 20..2000)
+      @svg_model = validate_enum(:svg_model, svg_model, SVG_MODELS) unless svg_model.nil?
+      unless [true, false].include?(enable_safety_checker)
+        raise InvalidInputError, "enable_safety_checker must be true or false"
+      end
+      @enable_safety_checker = enable_safety_checker
+      if @output_format == "svg" && @num_images != 1
+        raise InvalidInputError, "SVG output requires num_images to be 1"
+      end
 
       validate_background_format!
     end
@@ -53,11 +72,16 @@ module Sunburst
         prompt: prompt.to_s,
         image_size: image_size,
         quality: quality,
+        reasoning_effort: reasoning_effort,
         background: background,
         output_format: output_format,
         output_compression: output_compression,
         num_images: num_images,
-        sync_mode: sync_mode
+        sync_mode: sync_mode,
+        frame_count: frame_count,
+        frame_duration_ms: frame_duration_ms,
+        svg_model: svg_model,
+        enable_safety_checker: enable_safety_checker
       }.compact
     end
 
@@ -112,6 +136,10 @@ module Sunburst
               format("aspect ratio %.2f:1 exceeds the %g:1 limit", aspect, MAX_ASPECT)
       end
 
+      unless (width * height).between?(MIN_PIXELS, MAX_PIXELS)
+        raise InvalidInputError, "image_size must contain #{MIN_PIXELS}..#{MAX_PIXELS} pixels"
+      end
+
       { width: width, height: height }
     rescue KeyError => e
       raise InvalidInputError, "image_size hash needs both :width and :height (#{e.message})"
@@ -121,11 +149,22 @@ module Sunburst
 
     def validate_num_images(value)
       count = Integer(value)
-      raise InvalidInputError, "num_images must be >= 1" if count < 1
+      raise InvalidInputError, "num_images must be 1..10" unless count.between?(1, 10)
 
       count
     rescue TypeError, ArgumentError
       raise InvalidInputError, "num_images must be an integer"
+    end
+
+    def validate_optional_integer(name, value, range)
+      return nil if value.nil?
+
+      number = Integer(value)
+      raise InvalidInputError, "#{name} must be #{range}" unless range.cover?(number)
+
+      number
+    rescue TypeError, ArgumentError
+      raise InvalidInputError, "#{name} must be an integer in #{range}"
     end
 
     def validate_compression(value)

@@ -12,7 +12,7 @@ require_relative "sunburst/downloader"
 require_relative "sunburst/generator"
 require_relative "sunburst/prompt_library"
 
-# Ruby client for OpenAI GPT Image 2.5 "Sunburst" on fal.ai, plus a library of
+# Ruby client for OpenAI GPT Image 2.6 "Sunburst" on fal.ai, plus a library of
 # prompts tuned for the kinds of assets the model is good at: character sheets,
 # UI kits, game HUDs and light-novel backgrounds.
 module Sunburst

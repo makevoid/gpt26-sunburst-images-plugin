@@ -1,7 +1,7 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-# Standalone CLI for OpenAI GPT Image 2.5 "Sunburst" on fal.ai.
+# Standalone CLI for OpenAI GPT Image 2.6 "Sunburst" on fal.ai.
 #
 # Deliberately dependency-light: it loads the vendored library beside it and
 # never touches the host project's Gemfile, so it behaves the same whichever
@@ -40,9 +40,13 @@ parser = OptionParser.new do |o|
   o.on("--out DIR", "Output directory (default: ./sunburst-out)") { |v| options[:out] = v }
   o.on("--name NAME", "Base filename (ad-hoc prompts; default: sunburst)") { |v| options[:name] = v }
   o.on("--file PATH", "Read the prompt from a file instead of stdin") { |v| options[:file] = v }
-  o.on("--quality Q", "auto|low|medium|high|xhigh|max") { |v| options[:quality] = v }
+  o.on("--quality Q", "auto|low|medium|high|xhigh|max (default: high)") { |v| options[:quality] = v }
+  o.on("--reasoning-effort LEVEL", "Thinking: low|medium|high (default: high)") { |v| options[:reasoning_effort] = v }
   o.on("--size SIZE", "A preset name, or WIDTHxHEIGHT (edges /16, <=3840, <=3:1)") { |v| options[:size] = v }
-  o.on("--format FMT", "png|jpeg|webp") { |v| options[:output_format] = v }
+  o.on("--format FMT", "png|jpeg|webp|gif|svg") { |v| options[:output_format] = v }
+  o.on("--frame-count N", Integer, "GIF frames: 2..16 (server default: 9)") { |v| options[:frame_count] = v }
+  o.on("--frame-duration-ms N", Integer, "GIF frame duration: 20..2000 (server default: 200)") { |v| options[:frame_duration_ms] = v }
+  o.on("--svg-model MODEL", "SVG conversion model (server default: gpt-6-astra)") { |v| options[:svg_model] = v }
   o.on("--background BG", "auto|transparent|opaque") { |v| options[:background] = v }
   o.on("-n", "--num N", Integer, "Images per prompt") { |v| options[:num_images] = v }
   o.on("--tag TAG", "With `generate`: every entry carrying this tag") { |v| (options[:tags] ||= []) << v }
@@ -71,6 +75,10 @@ end
 def overrides(options)
   {
     quality: options[:quality],
+    reasoning_effort: options[:reasoning_effort],
+    frame_count: options[:frame_count],
+    frame_duration_ms: options[:frame_duration_ms],
+    svg_model: options[:svg_model],
     image_size: parse_size(options[:size]),
     output_format: options[:output_format],
     background: options[:background],

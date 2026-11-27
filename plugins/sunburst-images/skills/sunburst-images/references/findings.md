@@ -1,8 +1,11 @@
-# Sunburst: measured findings
+# Sunburst: historical GPT Image 2.5 findings
 
-Everything here came out of generating and revising the bundled prompts against
-the live endpoint. Read it when a result disappoints and you need to know
-whether the prompt or the parameters are at fault.
+These measurements came from the original GPT Image 2.5 endpoint. They have
+not been repeated on 2.6; latency, pricing, preset sizes and alpha behaviour
+may differ. Current defaults are high quality and high reasoning effort for
+all prompts. See [api.md](api.md) for the current 2.6 contract.
+
+The observations below are retained as historical troubleshooting context.
 
 ## Finding 1: transparent backgrounds come back soft-matted
 
@@ -59,12 +62,12 @@ ratio no wider than 3:1.
 Preset names, for reference: `square_hd`, `square`, `portrait_4_3`,
 `portrait_16_9`, `landscape_4_3`, `landscape_16_9`, `auto`.
 
-## Quality tiers
+## Historical quality observations
 
 `auto` `low` `medium` `high` `xhigh` `max`, defaulting to `high`.
 
-Nothing in the bundled library sits below `high` — small type and thin strokes
-fall apart beneath it. `xhigh` is the workhorse. `max` earned its keep nowhere
+Nothing in the original bundled library sat below `high` — small type and thin strokes
+fall apart beneath it. `xhigh` was the workhorse in those runs. `max` earned its keep nowhere
 once the cut-out entries moved to an opaque backdrop; the icon set dropped from
 `max` to `high` and got *better*, because the backdrop change mattered far more
 than the tier.
@@ -78,26 +81,9 @@ Observed latency at `xhigh`, 1536–2048px: 30–60s per image. Batching queues
 everything before collecting any of it, so eight assets take about as long as
 the slowest one rather than the sum.
 
-## API shape
+## Current API
 
-Endpoint: `openai/gpt-image-2.5/sunburst/text-to-image` on `https://queue.fal.run`.
-Auth header is `Authorization: Key <token>` (not `Bearer`).
-
-**You submit to the endpoint path but poll the app path.** Submitting goes to
-`/openai/gpt-image-2.5/sunburst/text-to-image`; status and result live under
-`/openai/gpt-image-2.5/requests/{id}` — the variant suffix is dropped. Polling
-the submit path returns **405**. The submit response hands back the correct
-`status_url`, `response_url` and `cancel_url`; use those rather than building
-your own.
-
-Inputs: `prompt` (required), `image_size`, `quality`, `background`
-(`auto`/`transparent`/`opaque`), `output_format` (`png`/`jpeg`/`webp`),
-`output_compression` (0–100, jpeg/webp only), `num_images`, `sync_mode`.
-Output: `{ "images": [{ "url", "width", "height", "content_type", "file_name",
-"file_size" }] }`.
-
-Note the endpoint does not always return `width`/`height`, so do not rely on
-them; read the dimensions off the downloaded file if you need them.
+See [api.md](api.md) for GPT Image 2.6 inputs, queue URLs and output shape.
 
 ## Prompting failures worth recognising
 

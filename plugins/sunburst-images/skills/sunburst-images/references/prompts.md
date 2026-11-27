@@ -1,25 +1,26 @@
 # Sunburst prompt library
 
-Eight prompts, each generated and revised against the live endpoint.
+Eight prompts originally generated and revised on GPT Image 2.5. All now use
+GPT Image 2.6 Sunburst with high quality and high reasoning effort. Notes below
+describe the historical renders, not new 2.6 measurements.
 Copy one wholesale, or lift the blocks you need and rewrite the rest.
 
-> Generated from `lib/sunburst/prompt_library.rb` by `rake skill:prompts`.
-> Edit the library, not this file.
+> Keep these settings and prompts aligned with `scripts/lib/sunburst/prompt_library.rb`.
 
-| key | what it makes | size | quality | background |
-| --- | --- | --- | --- | --- |
-| `character_sheet` | Character reference sheet (3-view turnaround + detail callouts) | 2048x1536 | xhigh | auto |
-| `expression_sheet` | Expression sheet, 4x3 grid, keyed out of a flat backdrop | 1536x1536 | xhigh | opaque on #00B140 |
-| `ui_buttons` | Software UI button kit, 4 controls x 3 states, keyable | 1536x1536 | xhigh | opaque on #FF00D4 |
-| `ui_icon_set` | Line icon set, 16 glyphs on one 4x4 grid, keyable | 1536x1536 | high | opaque on #15171A |
-| `game_hud` | Space-combat sim HUD, full 16:9 screen mockup with live readouts | 2048x1152 | xhigh | auto |
-| `game_inventory` | RPG inventory screen, diegetic panel with item grid | 2048x1152 | xhigh | auto |
-| `light_novel_rooftop` | Light novel background: arcology rooftop garden at blue hour | 2048x1152 | xhigh | auto |
-| `light_novel_interior` | Light novel background: orbital station dormitory, morning | 2048x1152 | xhigh | auto |
+| key | what it makes | size | quality | reasoning effort | background |
+| --- | --- | --- | --- | --- | --- |
+| `character_sheet` | Character reference sheet (3-view turnaround + detail callouts) | 2048x1536 | high | high | auto |
+| `expression_sheet` | Expression sheet, 4x3 grid, keyed out of a flat backdrop | 1536x1536 | high | high | opaque on #00B140 |
+| `ui_buttons` | Software UI button kit, 4 controls x 3 states, keyable | 1536x1536 | high | high | opaque on #FF00D4 |
+| `ui_icon_set` | Line icon set, 16 glyphs on one 4x4 grid, keyable | 1536x1536 | high | high | opaque on #15171A |
+| `game_hud` | Space-combat sim HUD, full 16:9 screen mockup with live readouts | 2048x1152 | high | high | auto |
+| `game_inventory` | RPG inventory screen, diegetic panel with item grid | 2048x1152 | high | high | auto |
+| `light_novel_rooftop` | Light novel background: arcology rooftop garden at blue hour | 2048x1152 | high | high | auto |
+| `light_novel_interior` | Light novel background: orbital station dormitory, morning | 2048x1152 | high | high | auto |
 
 ## `character_sheet` — Character reference sheet (3-view turnaround + detail callouts)
 
-`2048x1536` · `xhigh` · `png`
+`2048x1536` · `high` quality · `high` reasoning · `png`
 
 Tags: `character`, `sheet`, `game`, `scifi`
 
@@ -28,7 +29,7 @@ Tags: `character`, `sheet`, `game`, `scifi`
 The orthographic + shared-ground-line instruction in CAMERA/FRAME is what
 keeps the three views at one scale; without it the back view drifts taller.
 Naming the callouts and their leader lines is what turns a pin-up into a
-usable reference sheet. Needs xhigh: at `high` the small uppercase labels
+usable reference sheet. On 2.5, xhigh helped: at `high` the small uppercase labels
 under the detail panels start to smear.
 
 ```
@@ -47,7 +48,7 @@ EXCLUDE: No environment or scenery, no props beyond those listed, no colour swat
 
 ## `expression_sheet` — Expression sheet, 4x3 grid, keyed out of a flat backdrop
 
-`1536x1536` · `xhigh` · `png` · opaque on `#00B140`, keyed out locally
+`1536x1536` · `high` quality · `high` reasoning · `png` · opaque on `#00B140`, keyed out locally
 
 Tags: `character`, `sheet`, `keyable`, `game`
 
@@ -75,7 +76,7 @@ EXCLUDE: No text, no labels, no numbers, no body below the collar, no watermark,
 
 ## `ui_buttons` — Software UI button kit, 4 controls x 3 states, keyable
 
-`1536x1536` · `xhigh` · `png` · opaque on `#FF00D4`, keyed out locally
+`1536x1536` · `high` quality · `high` reasoning · `png` · opaque on `#FF00D4`, keyed out locally
 
 Tags: `ui`, `software`, `keyable`, `kit`
 
@@ -109,7 +110,7 @@ EXCLUDE: No window chrome, no title bar, no cursor or pointer, no annotation arr
 
 ## `ui_icon_set` — Line icon set, 16 glyphs on one 4x4 grid, keyable
 
-`1536x1536` · `high` · `png` · opaque on `#15171A`, keyed out locally
+`1536x1536` · `high` quality · `high` reasoning · `png` · opaque on `#15171A`, keyed out locally
 
 Tags: `ui`, `software`, `keyable`, `kit`, `icons`
 
@@ -144,7 +145,7 @@ EXCLUDE: No text, no labels, no numbers, no colour, no filled shapes other than 
 
 ## `game_hud` — Space-combat sim HUD, full 16:9 screen mockup with live readouts
 
-`2048x1152` · `xhigh` · `png`
+`2048x1152` · `high` quality · `high` reasoning · `png`
 
 Tags: `game`, `ui`, `hud`, `scifi`
 
@@ -171,7 +172,7 @@ EXCLUDE: No cockpit frame, canopy struts or dashboard geometry, no pilot hands, 
 
 ## `game_inventory` — RPG inventory screen, diegetic panel with item grid
 
-`2048x1152` · `xhigh` · `png`
+`2048x1152` · `high` quality · `high` reasoning · `png`
 
 Tags: `game`, `ui`, `panel`, `scifi`
 
@@ -196,7 +197,7 @@ EXCLUDE: No hands or fingers, no cursor, no tooltips, no company logo, no waterm
 
 ## `light_novel_rooftop` — Light novel background: arcology rooftop garden at blue hour
 
-`2048x1152` · `xhigh` · `png`
+`2048x1152` · `high` quality · `high` reasoning · `png`
 
 Tags: `background`, `light_novel`, `scifi`, `exterior`
 
@@ -225,7 +226,7 @@ EXCLUDE: No people, no characters, no animals, no text, no speech bubbles, no si
 
 ## `light_novel_interior` — Light novel background: orbital station dormitory, morning
 
-`2048x1152` · `xhigh` · `png`
+`2048x1152` · `high` quality · `high` reasoning · `png`
 
 Tags: `background`, `light_novel`, `scifi`, `interior`
 

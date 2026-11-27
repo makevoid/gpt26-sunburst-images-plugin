@@ -3,7 +3,7 @@
 module Sunburst
   # A prompt written as labeled blocks rather than a paragraph.
   #
-  # fal's GPT Image 2.5 guide recommends one block per concern -- purpose,
+  # The bundled prompts use one block per concern -- purpose,
   # subject, materials, light, camera/frame, exclusions -- because it makes a
   # single revision a one-block edit instead of a rewrite, and it keeps the
   # model from averaging two instructions that landed in the same sentence.

@@ -24,6 +24,8 @@ module Sunburst
       case content_type
       when %r{/jpe?g} then "jpg"
       when %r{/webp} then "webp"
+      when %r{/gif} then "gif"
+      when %r{/svg} then "svg"
       else "png"
       end
     end

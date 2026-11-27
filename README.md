@@ -1,18 +1,19 @@
 # sunburst-images
 
 A Claude Code skill for generating production image assets with
-**OpenAI GPT Image 2.5 "Sunburst"** on fal.ai — character sheets, UI button kits
+**OpenAI GPT Image 2.6 "Sunburst"** on fal.ai — character sheets, UI button kits
 and icon sets, game HUDs, and light-novel background plates.
 
-It ships **eight prompts that were generated and revised against the live
-endpoint**, plus the measurements behind them. The prompts are the point: they
+It ships **eight prompts originally tuned on GPT Image 2.5**, plus the historical
+measurements behind them. All requests now default to **high thinking
+(`reasoning_effort`) and high quality** on GPT Image 2.6 Sunburst. The prompts are the point: they
 are in [`references/prompts.md`](plugins/sunburst-images/skills/sunburst-images/references/prompts.md)
 in full, copy-pasteable, with the reasoning for each block.
 
 ## Install
 
 ```bash
-claude plugin marketplace add makevoid/gpt25-sunburst-images-plugin
+claude plugin marketplace add makevoid/gpt26-sunburst-images-plugin
 claude plugin install sunburst-images@makevoid-skills
 ```
 
@@ -62,26 +63,23 @@ two. The usual move is to take the closest entry, swap `SUBJECT` and `PALETTE`
 for your project, and leave the structural blocks alone, since those are what
 was tuned.
 
-## Two findings worth knowing before you spend anything
+## Model and defaults
 
-**`background: transparent` does not give a crisp cut-out.** It returns
-soft-matted, bloomed artwork — 10–13% of the canvas in partial alpha — and
-prompting against it barely helps. Render on a flat key colour with `opaque` and
-key it out locally: that came back fully opaque and pin sharp at a *lower*
-quality tier and half the resolution.
+Endpoint: `openai/gpt-image-2.6/sunburst/text-to-image`.
+Both custom prompts and every library entry send `reasoning_effort: "high"`
+and `quality: "high"`. Override them independently with `--reasoning-effort`
+and `--quality`. PNG remains the default; JPEG, WebP, GIF and SVG are supported.
 
-| render | mode | quality | size | soft alpha | verdict |
-| --- | --- | --- | --- | --- | --- |
-| icons v1 | transparent | max | 1536 | 13.0% | blurred, heavy bloom |
-| icons v2 (anti-glow prompt) | transparent | max | 1536 | 13.3% | unchanged |
-| icons probe (dark strokes) | transparent | high | 1024 | 8.6% | still blurred |
-| icons probe (flat backdrop) | **opaque** | high | 1024 | **0%** | pin sharp |
+```bash
+"$SB" prompt --file my-prompt.md --quality high --reasoning-effort high
+"$SB" prompt --file animation.md --format gif --frame-count 9 --frame-duration-ms 200
+"$SB" prompt --file icon.md --format svg --svg-model gpt-6-astra
+```
 
-**Size presets are small.** `landscape_16_9` returns 1088×608 and `square`
-returns 816×816. Explicit `2048x1152` costs the same request.
-
-Both, with the rest of the measurements and a table of prompting failure modes,
-are in [`references/findings.md`](plugins/sunburst-images/skills/sunburst-images/references/findings.md).
+See [API settings](plugins/sunburst-images/skills/sunburst-images/references/api.md)
+for the schema and limits. The [render findings](plugins/sunburst-images/skills/sunburst-images/references/findings.md)
+come from 2.5; current defaults have not been visually benchmarked on 2.6.
+The cut-out prompts retain their opaque key-colour backgrounds.
 
 ## Credentials
 
@@ -91,10 +89,13 @@ and never writes it anywhere.
 
 ## Source
 
-Built from [gpt-25-sunburst-skill](https://github.com/makevoid/gpt-25-sunburst-skill),
-which holds the Ruby library, its test suite and the rake tasks that generate
-this bundle. Edit the library there; `rake skill:build` regenerates the skill
-and its prompt documentation so the two cannot drift.
+Originally built from [gpt-25-sunburst-skill](https://github.com/makevoid/gpt-25-sunburst-skill),
+which contains the original 2.5 library and build tasks. This repository now
+maintains the bundled 2.6 client under
+`plugins/sunburst-images/skills/sunburst-images/scripts/lib`. Keep its prompt
+settings and `references/prompts.md` aligned when editing them.
+
+Run the offline regression checks with `ruby test/sunburst_test.rb`.
 
 ## License
 

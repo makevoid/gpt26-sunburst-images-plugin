@@ -6,7 +6,7 @@ module Sunburst
   #   Sunburst::Generator.new.generate(
   #     name: "character-sheet",
   #     prompt: Sunburst::PromptLibrary[:character_sheet],
-  #     quality: "xhigh"
+  #     quality: "high", reasoning_effort: "high"
   #   )
   class Generator
     def initialize(config: Sunburst.config, client: nil, downloader: nil)
